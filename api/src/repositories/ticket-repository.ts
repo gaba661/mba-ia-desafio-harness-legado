@@ -14,6 +14,7 @@ export interface TicketRepository {
   findByIdWithDetails(id: string): Promise<any | null>
   list(filter: TicketFilter, page: number, pageSize: number): Promise<{ items: Ticket[]; total: number }>
   update(id: string, data: TicketUpdate): Promise<Ticket>
+  listPendingTriage(take: number): Promise<Ticket[]>
 }
 
 class PrismaTicketRepository implements TicketRepository {
@@ -56,6 +57,10 @@ class PrismaTicketRepository implements TicketRepository {
 
   update(id: string, data: TicketUpdate) {
     return prisma.ticket.update({ where: { id }, data })
+  }
+
+  listPendingTriage(take: number) {
+    return prisma.ticket.findMany({ where: { triageStatus: 'pending' }, orderBy: { createdAt: 'asc' }, take })
   }
 }
 

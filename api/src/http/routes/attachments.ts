@@ -3,28 +3,25 @@ import { asyncHandler } from '../errors'
 import { requireAuth } from '../middlewares/auth'
 import { uploadsConfig } from '../../config/uploads'
 import { AttachmentService } from '../../services/attachment-service'
-import { TicketService } from '../../services/ticket-service'
-import { attachmentRepository } from '../../repositories/attachment-repository'
-import { ticketRepository } from '../../repositories/ticket-repository'
-import { replyRepository } from '../../repositories/reply-repository'
 
-const router = Router()
-const attachmentService = new AttachmentService(attachmentRepository, new TicketService(ticketRepository, replyRepository), uploadsConfig.dir)
+export default function attachmentRoutes(attachmentService: AttachmentService) {
+  const router = Router()
 
-router.get(
-  '/:id/download',
-  requireAuth,
-  asyncHandler(async (req, res) => {
-    const { attachment, storedName } = await attachmentService.getForDownload(req.user, req.params.id)
-    const asciiName = attachment.originalName.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, '')
-    res.setHeader('Content-Type', attachment.mimeType)
-    res.setHeader(
-      'Content-Disposition',
-      `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(attachment.originalName)}`,
-    )
-    // root: só o nome do arquivo é examinado, então a pasta de anexos pode ficar em .balcao/.
-    res.sendFile(storedName, { root: uploadsConfig.dir })
-  }),
-)
+  router.get(
+    '/:id/download',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const { attachment, storedName } = await attachmentService.getForDownload(req.user, req.params.id)
+      const asciiName = attachment.originalName.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, '')
+      res.setHeader('Content-Type', attachment.mimeType)
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(attachment.originalName)}`,
+      )
+      // root: só o nome do arquivo é examinado, então a pasta de anexos pode ficar em .balcao/.
+      res.sendFile(storedName, { root: uploadsConfig.dir })
+    }),
+  )
 
-export default router
+  return router
+}

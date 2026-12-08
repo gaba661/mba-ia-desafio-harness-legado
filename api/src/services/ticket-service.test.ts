@@ -46,6 +46,10 @@ class FakeTicketRepository implements TicketRepository {
     return { items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length }
   }
 
+  async listPendingTriage(take: number) {
+    return this.items.filter((t) => t.triageStatus === 'pending').slice(0, take)
+  }
+
   async update(id: string, data: TicketUpdate) {
     const ticket = this.items.find((t) => t.id === id)!
     Object.assign(ticket, data, { updatedAt: new Date() })
