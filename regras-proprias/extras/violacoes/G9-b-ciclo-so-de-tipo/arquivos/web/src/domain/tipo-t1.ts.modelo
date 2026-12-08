@@ -1,0 +1,3 @@
+import type { T2 } from './tipo-t2'
+
+export type T1 = { outro?: T2 }

@@ -1,0 +1,4 @@
+export default function Contador2() {
+  const total: number = 'muitos'
+  return <span>{total}</span>
+}

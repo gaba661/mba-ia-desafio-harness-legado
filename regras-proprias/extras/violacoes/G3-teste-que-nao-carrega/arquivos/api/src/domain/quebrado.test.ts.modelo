@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+import { naoExiste } from './nao-existe'
+
+it('carrega', () => {
+  expect(naoExiste).toBe(1)
+})

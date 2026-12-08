@@ -1,0 +1,8 @@
+export function tentar(fn: () => void): string {
+  try {
+    fn()
+    return ''
+  } catch (e: any) {
+    return e.message
+  }
+}

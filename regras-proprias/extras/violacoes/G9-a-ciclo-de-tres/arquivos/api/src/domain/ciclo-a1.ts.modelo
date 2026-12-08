@@ -1,0 +1,3 @@
+import { b1 } from './ciclo-b1'
+
+export const a1 = (): number => b1() + 1

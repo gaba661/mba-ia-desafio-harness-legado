@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+import { dobro } from './medida'
+
+it('dobra', () => {
+  expect(dobro(2)).toBe(4)
+})

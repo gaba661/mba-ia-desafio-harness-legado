@@ -1,0 +1,3 @@
+import type { CurrentUser } from '../api/src/domain/ticket'
+
+export type Usuario = CurrentUser

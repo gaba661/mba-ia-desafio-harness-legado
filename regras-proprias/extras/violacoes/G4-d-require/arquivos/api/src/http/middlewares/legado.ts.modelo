@@ -1,0 +1,3 @@
+const repositorio = require('../../repositories/user-repository')
+
+export const usuarios = repositorio.userRepository
