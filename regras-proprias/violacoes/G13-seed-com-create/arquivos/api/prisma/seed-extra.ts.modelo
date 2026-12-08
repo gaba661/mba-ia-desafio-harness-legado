@@ -1,0 +1,10 @@
+import { PrismaClient } from '@prisma/client'
+import bcrypt from 'bcryptjs'
+
+const prisma = new PrismaClient()
+
+export async function seedExtra(): Promise<void> {
+  await prisma.user.create({
+    data: { name: 'Outra Conta', email: 'outra@balcao.dev', passwordHash: await bcrypt.hash('Outra@123', 10) },
+  })
+}

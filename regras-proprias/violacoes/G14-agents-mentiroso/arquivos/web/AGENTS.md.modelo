@@ -1,0 +1,4 @@
+# Front do Balcão
+
+- O estado global (usuário logado e token) fica em `web/src/store/`.
+- Para subir o front: `npm --prefix web run start`.

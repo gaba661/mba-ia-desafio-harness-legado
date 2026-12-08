@@ -31,6 +31,23 @@ const g5Web = [
   { selector: ':not(MemberExpression) > MetaProperty', message: MSG_G5_WEB },
 ]
 
+// G11 (regra própria): nenhum endereço fixo no código. Porta, host e pasta temporária fixos
+// impediam duas cópias de rodarem juntas (CORS em localhost:5173, front em localhost:4000, anexos em /tmp).
+const ENDERECO = '/(localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0):\\d+|^\\/tmp\\//'
+const MSG_G11 = '[G11] Endereço fixo (porta, localhost ou /tmp). Leia de api/src/config/ ou web/src/config/; quem gera os valores é ./scripts/subir.sh (docs/gates.md#g11).'
+const g11 = [
+  { selector: `Literal[value=${ENDERECO}]`, message: MSG_G11 },
+  { selector: `TemplateElement[value.raw=${ENDERECO}]`, message: MSG_G11 },
+]
+
+// G13 (regra própria): a seed roda a cada subida, então só upsert.
+const g13 = [
+  {
+    selector: "CallExpression[callee.property.name=/^(create|createMany|createManyAndReturn)$/]",
+    message: '[G13] A seed roda a cada ./scripts/subir.sh: use upsert, nunca create/createMany direto (docs/gates.md#g13).',
+  },
+]
+
 export default defineConfig(
   { ignores: ['**/node_modules/**', '**/dist/**'] },
   // Comentário de supressão não vale: vira aviso, e --max-warnings=0 reprova.
@@ -51,7 +68,11 @@ export default defineConfig(
     plugins: { 'react-hooks': reactHooks },
     rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'error' },
   },
-  // A exceção que define a G5: os módulos de config podem ler o ambiente.
-  { files: [`api/src/**/*.${FONTES}`], ignores: ['api/src/config/**'], rules: { 'no-restricted-syntax': ['error', ...g5Api] } },
-  { files: [`web/src/**/*.${FONTES}`], ignores: ['web/src/config/**'], rules: { 'no-restricted-syntax': ['error', ...g5Web] } },
+  // no-restricted-syntax: o último bloco que casa com o arquivo vence, então cada bloco lista tudo o que vale ali.
+  // A exceção que define a G5: os módulos de config podem ler o ambiente (mas continuam sem endereço fixo, G11).
+  { files: [`api/src/**/*.${FONTES}`], rules: { 'no-restricted-syntax': ['error', ...g5Api, ...g11] } },
+  { files: ['api/src/config/**'], rules: { 'no-restricted-syntax': ['error', ...g11] } },
+  { files: [`web/src/**/*.${FONTES}`], rules: { 'no-restricted-syntax': ['error', ...g5Web, ...g11] } },
+  { files: ['web/src/config/**'], rules: { 'no-restricted-syntax': ['error', ...g11] } },
+  { files: [`api/prisma/**/*.${FONTES}`], rules: { 'no-restricted-syntax': ['error', ...g13] } },
 )

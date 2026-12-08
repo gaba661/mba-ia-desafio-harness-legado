@@ -1,4 +1,4 @@
-// Regras de import do Balcão (G4, G6, G7, G8, G9). Rodado por ./scripts/gates.sh sobre api/ e web/.
+// Regras de import do Balcão (G4, G6, G7, G8, G9 e a própria G12). Rodado por ./scripts/gates.sh sobre api/ e web/.
 // O ID da regra é o prefixo do nome, até o primeiro "-".
 //
 // Duas opções que NÃO podem mudar sem rodar o kit-gates de novo:
@@ -55,6 +55,13 @@ module.exports = {
       severity: 'error',
       from: {},
       to: { circular: true },
+    },
+    {
+      name: 'G12-prisma-so-em-repositories',
+      comment: 'regra própria: @prisma/client só em api/src/repositories/; o resto usa os repositórios (docs/gates.md#g12)',
+      severity: 'error',
+      from: { path: '^api/src/', pathNot: '^api/src/repositories/' },
+      to: { path: [pkg('@prisma/client'), pkg('\\.prisma')] },
     },
   ],
   options: {
