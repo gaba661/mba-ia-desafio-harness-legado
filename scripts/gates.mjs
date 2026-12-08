@@ -232,11 +232,11 @@ const resumo = []
 resultados.forEach((res, i) => {
   const v = verificacoes[i]
   let { code, violacoes, relato } = res.status === 'fulfilled' ? res.value : { code: 1, violacoes: [], relato: String(res.reason) }
-  if (SOMENTE) violacoes = violacoes.filter((x) => SOMENTE.has(x.regra))
   // Ferramenta que falhou sem violação reconhecida (config quebrada, crash) nunca vira "passou".
   if (code !== 0 && violacoes.length === 0) {
     violacoes.push({ regra: v.regras[0], arquivo: `(falha da ferramenta ${v.nome})`, detalhe: 'veja a saída acima' })
   }
+  if (SOMENTE) violacoes = violacoes.filter((x) => SOMENTE.has(x.regra) || x.arquivo.startsWith('(falha'))
   const ok = violacoes.length === 0
   resumo.push(`  ${ok ? 'ok   ' : 'FALHA'} ${v.nome} (${v.regras.join(', ')})`)
   if (!ok) console.log(`\n--- ${v.nome} ---\n${relato}`)
