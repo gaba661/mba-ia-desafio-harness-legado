@@ -1,4 +1,4 @@
-export type Role = 'customer' | 'agent' | 'admin'
+type Role = 'customer' | 'agent' | 'admin'
 
 export type TicketStatus = 'open' | 'in_progress' | 'resolved'
 

@@ -4,7 +4,7 @@ export interface ReplyRepository {
   create(data: { ticketId: string; authorId: string; body: string }): Promise<any>
 }
 
-export class PrismaReplyRepository implements ReplyRepository {
+class PrismaReplyRepository implements ReplyRepository {
   create(data: { ticketId: string; authorId: string; body: string }) {
     return prisma.reply.create({
       data,
