@@ -15,14 +15,15 @@ router.get(
   '/:id/download',
   requireAuth,
   asyncHandler(async (req, res) => {
-    const { attachment, filePath } = await attachmentService.getForDownload(req.user, req.params.id)
+    const { attachment, storedName } = await attachmentService.getForDownload(req.user, req.params.id)
     const asciiName = attachment.originalName.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, '')
     res.setHeader('Content-Type', attachment.mimeType)
     res.setHeader(
       'Content-Disposition',
       `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(attachment.originalName)}`,
     )
-    res.sendFile(filePath)
+    // root: só o nome do arquivo é examinado, então a pasta de anexos pode ficar em .balcao/.
+    res.sendFile(storedName, { root: uploadsConfig.dir })
   }),
 )
 

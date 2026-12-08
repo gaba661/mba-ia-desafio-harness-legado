@@ -1,9 +1,9 @@
 import fs from 'fs'
 import path from 'path'
 import crypto from 'crypto'
-import type { Request } from 'express'
 import { DomainError } from '../domain/errors'
 import { CurrentUser } from '../domain/ticket'
+import { UploadedFile } from '../domain/attachment'
 import { AttachmentRepository } from '../repositories/attachment-repository'
 import { TicketService } from './ticket-service'
 
@@ -17,31 +17,29 @@ export class AttachmentService {
     private uploadDir: string,
   ) {}
 
-  async upload(req: Request, ticketId: string) {
-    const user: CurrentUser = (req as any).user
+  async upload(user: CurrentUser, ticketId: string, file?: UploadedFile) {
     await this.tickets.getById(user, ticketId)
 
-    const file = req.file
     if (!file) {
       throw new DomainError('validation_error', 'Envie o arquivo no campo file')
     }
     if (file.size > MAX_SIZE) {
       throw new DomainError('file_too_large', 'O arquivo pode ter no máximo 5 MB')
     }
-    if (!ALLOWED_TYPES.includes(file.mimetype)) {
+    if (!ALLOWED_TYPES.includes(file.mimeType)) {
       throw new DomainError('unsupported_type', 'Tipo de arquivo não suportado')
     }
 
     fs.mkdirSync(this.uploadDir, { recursive: true })
-    const storedName = crypto.randomUUID() + path.extname(file.originalname)
+    const storedName = crypto.randomUUID() + path.extname(file.originalName)
     fs.writeFileSync(path.join(this.uploadDir, storedName), file.buffer)
 
     return this.attachments.create({
       ticketId,
       uploaderId: user.id,
-      originalName: file.originalname,
+      originalName: file.originalName,
       storedName,
-      mimeType: file.mimetype,
+      mimeType: file.mimeType,
       sizeBytes: file.size,
     })
   }
@@ -56,6 +54,6 @@ export class AttachmentService {
     } catch (err) {
       throw new DomainError('not_found', 'Anexo não encontrado')
     }
-    return { attachment, filePath: path.join(this.uploadDir, attachment.storedName) }
+    return { attachment, storedName: attachment.storedName }
   }
 }
