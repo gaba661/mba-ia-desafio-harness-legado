@@ -1,0 +1,6 @@
+#!/bin/sh
+# Pre-commit do Balcão: barra o commit se falhar tipo (G1, tsc), lint (G2, G5, eslint)
+# ou regra de import (G4, G6–G9, depcruise), em api/ e web/.
+# Ligado por ./scripts/subir.sh com "git config core.hooksPath .githooks".
+# Os gates completos (testes, código morto, docs) continuam obrigatórios: ./scripts/gates.sh
+exec ./scripts/gates.sh --rapido

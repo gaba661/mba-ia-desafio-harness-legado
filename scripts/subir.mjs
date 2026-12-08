@@ -152,6 +152,15 @@ escreverEnv(
 escreverEnv(path.join(raiz, 'web', '.env'), { VITE_API_URL: API_URL })
 fs.mkdirSync(UPLOAD_DIR, { recursive: true })
 
+// 11. Hook de pre-commit versionado (.githooks/). O caminho relativo vale para cada worktree.
+{
+  const atual = spawnSync('git', ['config', '--get', 'core.hooksPath'], { cwd: raiz, encoding: 'utf8' }).stdout.trim()
+  if (atual !== '.githooks') {
+    passo('hook de pre-commit: git config core.hooksPath .githooks')
+    rodar('git', ['config', 'core.hooksPath', '.githooks'], { cwd: raiz })
+  }
+}
+
 if (SEM_PROCESSOS) {
   console.log(`\nDependências instaladas e .env gerados (sem banco nem processos). Para subir tudo: ./scripts/subir.sh`)
   process.exit(0)
