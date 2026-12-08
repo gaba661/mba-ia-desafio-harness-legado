@@ -3,16 +3,18 @@ import multer from 'multer'
 import OpenAI from 'openai'
 import { asyncHandler, HttpError } from '../errors'
 import { requireAuth } from '../middlewares/auth'
+import { uploadsConfig } from '../../config/uploads'
 import { TicketService } from '../../services/ticket-service'
 import { ticketRepository } from '../../repositories/ticket-repository'
 import { replyRepository } from '../../repositories/reply-repository'
 import { attachmentRepository } from '../../repositories/attachment-repository'
 import { AttachmentService } from '../../services/attachment-service'
 import { userRepository } from '../../repositories/user-repository'
+import { aiConfig } from '../../config/ai'
 
 const router = Router()
 const ticketService = new TicketService(ticketRepository, replyRepository)
-const attachmentService = new AttachmentService(attachmentRepository, ticketService)
+const attachmentService = new AttachmentService(attachmentRepository, ticketService, uploadsConfig.dir)
 const upload = multer({ storage: multer.memoryStorage() })
 
 function toTicketJson(t: any) {
@@ -115,8 +117,8 @@ router.post(
     const customer = await userRepository.findById(ticket.customerId)
     const customerName = customer ? customer.name : 'cliente'
 
-    if (process.env.AI_MODE === 'openai') {
-      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+    if (aiConfig.mode === 'openai') {
+      const openai = new OpenAI({ apiKey: aiConfig.openaiApiKey })
       const completion = await openai.chat.completions.create({
         model: 'gpt-4o-mini',
         messages: [

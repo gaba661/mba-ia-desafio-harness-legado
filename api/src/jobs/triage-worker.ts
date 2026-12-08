@@ -1,11 +1,8 @@
-import { PrismaClient } from '@prisma/client'
 import { classifyTicket } from '../integrations/ai-client'
+import { prisma } from '../repositories/prisma'
+import { workerConfig } from '../config/worker'
 
-const prisma = new PrismaClient({
-  datasources: { db: { url: process.env.DATABASE_URL } },
-})
-
-const interval = Number(process.env.TRIAGE_INTERVAL_MS || 2000)
+const interval = workerConfig.triageIntervalMs
 
 async function runOnce() {
   const tickets = await prisma.ticket.findMany({

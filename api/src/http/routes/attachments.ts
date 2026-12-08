@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { asyncHandler } from '../errors'
 import { requireAuth } from '../middlewares/auth'
+import { uploadsConfig } from '../../config/uploads'
 import { AttachmentService } from '../../services/attachment-service'
 import { TicketService } from '../../services/ticket-service'
 import { attachmentRepository } from '../../repositories/attachment-repository'
@@ -8,7 +9,7 @@ import { ticketRepository } from '../../repositories/ticket-repository'
 import { replyRepository } from '../../repositories/reply-repository'
 
 const router = Router()
-const attachmentService = new AttachmentService(attachmentRepository, new TicketService(ticketRepository, replyRepository))
+const attachmentService = new AttachmentService(attachmentRepository, new TicketService(ticketRepository, replyRepository), uploadsConfig.dir)
 
 router.get(
   '/:id/download',
