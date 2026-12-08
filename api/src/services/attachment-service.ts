@@ -51,7 +51,7 @@ export class AttachmentService {
     }
     try {
       await this.tickets.getById(user, attachment.ticketId)
-    } catch (err) {
+    } catch {
       throw new DomainError('not_found', 'Anexo não encontrado')
     }
     return { attachment, storedName: attachment.storedName }

@@ -12,8 +12,9 @@ async function runOnce() {
       const result = await classifyTicket(ticket)
       await ticketRepository.update(ticket.id, { category: result.category, priority: result.priority, triageStatus: 'done' })
       console.log(`chamado ${ticket.id} triado: ${result.category}/${result.priority}`)
-    } catch (err: any) {
-      console.log(`falha na triagem do chamado ${ticket.id}: ${err.message}`)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      console.log(`falha na triagem do chamado ${ticket.id}: ${message}`)
       await ticketRepository.update(ticket.id, { triageStatus: 'failed' })
     }
   }

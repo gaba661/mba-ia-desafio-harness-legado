@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { asyncHandler } from '../errors'
-import { requireAuth } from '../middlewares/auth'
+import { currentUser, requireAuth } from '../middlewares/auth'
 import { uploadsConfig } from '../../config/uploads'
 import { AttachmentService } from '../../services/attachment-service'
 
@@ -11,7 +11,7 @@ export default function attachmentRoutes(attachmentService: AttachmentService) {
     '/:id/download',
     requireAuth,
     asyncHandler(async (req, res) => {
-      const { attachment, storedName } = await attachmentService.getForDownload(req.user, req.params.id)
+      const { attachment, storedName } = await attachmentService.getForDownload(currentUser(res), req.params.id)
       const asciiName = attachment.originalName.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, '')
       res.setHeader('Content-Type', attachment.mimeType)
       res.setHeader(

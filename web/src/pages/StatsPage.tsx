@@ -31,7 +31,7 @@ export default function StatsPage() {
     getStats()
       .then(setStats)
       .catch((err) => setError(err.message))
-  }, [])
+  }, [user?.role])
 
   if (user?.role !== 'admin') return <p className="error">Acesso restrito ao admin.</p>
   if (error) return <p className="error">{error}</p>

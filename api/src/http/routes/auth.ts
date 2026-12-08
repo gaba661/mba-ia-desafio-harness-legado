@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { asyncHandler, HttpError } from '../errors'
-import { requireAuth, signToken } from '../middlewares/auth'
+import { currentUser, requireAuth, signToken } from '../middlewares/auth'
 import { AuthService, EmailTakenError, InvalidCredentialsError, loginSchema, registerSchema } from '../../services/auth-service'
 
 export default function authRoutes(authService: AuthService) {
@@ -44,7 +44,7 @@ export default function authRoutes(authService: AuthService) {
     '/me',
     requireAuth,
     asyncHandler(async (req, res) => {
-      const profile = await authService.getProfile(req.user.id)
+      const profile = await authService.getProfile(currentUser(res).id)
       if (!profile) throw new HttpError(401, 'unauthorized', 'Usuário não encontrado')
       res.json(profile)
     }),

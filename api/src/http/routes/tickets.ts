@@ -1,12 +1,13 @@
 import { Router } from 'express'
 import multer from 'multer'
 import { asyncHandler } from '../errors'
-import { requireAuth } from '../middlewares/auth'
+import { currentUser, requireAuth } from '../middlewares/auth'
+import { ReplyWithAuthor, Ticket } from '../../domain/ticket'
 import { TicketService } from '../../services/ticket-service'
 import { AttachmentService } from '../../services/attachment-service'
 import { SuggestionService } from '../../services/suggestion-service'
 
-function toTicketJson(t: any) {
+function toTicketJson(t: Ticket) {
   return {
     id: t.id,
     title: t.title,
@@ -22,7 +23,7 @@ function toTicketJson(t: any) {
   }
 }
 
-function toReplyJson(r: any) {
+function toReplyJson(r: ReplyWithAuthor) {
   return {
     id: r.id,
     ticketId: r.ticketId,
@@ -46,7 +47,7 @@ export default function ticketRoutes(
   router.get(
     '/',
     asyncHandler(async (req, res) => {
-      const result = await ticketService.list(req.user, req.query)
+      const result = await ticketService.list(currentUser(res), req.query as { status?: string; page?: string })
       res.json({ ...result, items: result.items.map(toTicketJson) })
     }),
   )
@@ -54,7 +55,7 @@ export default function ticketRoutes(
   router.post(
     '/',
     asyncHandler(async (req, res) => {
-      const ticket = await ticketService.create(req.user, req.body)
+      const ticket = await ticketService.create(currentUser(res), req.body)
       res.status(201).json(toTicketJson(ticket))
     }),
   )
@@ -62,7 +63,7 @@ export default function ticketRoutes(
   router.get(
     '/:id',
     asyncHandler(async (req, res) => {
-      const ticket = await ticketService.getDetails(req.user, req.params.id)
+      const ticket = await ticketService.getDetails(currentUser(res), req.params.id)
       res.json({
         ...toTicketJson(ticket),
         replies: ticket.replies.map(toReplyJson),
@@ -74,7 +75,7 @@ export default function ticketRoutes(
   router.post(
     '/:id/assign',
     asyncHandler(async (req, res) => {
-      const ticket = await ticketService.assign(req.user, req.params.id)
+      const ticket = await ticketService.assign(currentUser(res), req.params.id)
       res.json(toTicketJson(ticket))
     }),
   )
@@ -82,7 +83,7 @@ export default function ticketRoutes(
   router.post(
     '/:id/resolve',
     asyncHandler(async (req, res) => {
-      const ticket = await ticketService.resolve(req.user, req.params.id)
+      const ticket = await ticketService.resolve(currentUser(res), req.params.id)
       res.json(toTicketJson(ticket))
     }),
   )
@@ -90,7 +91,7 @@ export default function ticketRoutes(
   router.post(
     '/:id/replies',
     asyncHandler(async (req, res) => {
-      const reply = await ticketService.addReply(req.user, req.params.id, req.body)
+      const reply = await ticketService.addReply(currentUser(res), req.params.id, req.body)
       res.status(201).json(toReplyJson(reply))
     }),
   )
@@ -102,7 +103,7 @@ export default function ticketRoutes(
       const file = req.file
         ? { originalName: req.file.originalname, mimeType: req.file.mimetype, size: req.file.size, buffer: req.file.buffer }
         : undefined
-      const attachment = await attachmentService.upload(req.user, req.params.id, file)
+      const attachment = await attachmentService.upload(currentUser(res), req.params.id, file)
       res.status(201).json(attachment)
     }),
   )
@@ -110,7 +111,7 @@ export default function ticketRoutes(
   router.post(
     '/:id/suggest-reply',
     asyncHandler(async (req, res) => {
-      const suggestion = await suggestionService.suggest(req.user, req.params.id)
+      const suggestion = await suggestionService.suggest(currentUser(res), req.params.id)
       res.json({ suggestion })
     }),
   )
