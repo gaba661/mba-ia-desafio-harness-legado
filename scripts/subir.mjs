@@ -151,6 +151,8 @@ escreverEnv(
 )
 escreverEnv(path.join(raiz, 'web', '.env'), { VITE_API_URL: API_URL })
 fs.mkdirSync(UPLOAD_DIR, { recursive: true })
+// Rascunho de agentes (scripts de teste, arquivos temporários): dentro da cópia, ignorado pelo Git.
+fs.mkdirSync(path.join(estadoDir, 'tmp'), { recursive: true })
 
 // 11. Hook de pre-commit versionado (.githooks/). O caminho relativo vale para cada worktree.
 {

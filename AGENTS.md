@@ -7,6 +7,7 @@ e front React + Vite (`web/`). Cada clone ou worktree é uma cópia isolada: por
 - Subir: `./scripts/subir.sh` — idempotente; instala com `npm ci`, migra, roda a seed e imprime API, front, banco e anexos desta cópia.
 - Derrubar: `./scripts/derrubar.sh` (só esta cópia; `--apagar-dados` zera banco e anexos).
 - Endereços desta cópia: saída da subida ou `.balcao/estado.json`. Logs em `.balcao/logs/`.
+- Script ou arquivo temporário de teste: em `.balcao/tmp/` (ignorada pelo Git), nunca em /tmp nem fora da cópia.
 - Não suba nada à mão (`docker compose`, scripts `dev` e `worker` de `api/`), não rode `npm install` e não mate processo por porta: isso derruba ou suja outra cópia.
 - Dependência nova ou removida: siga `docs/ambiente.md#dependencias` (o lockfile não pode ganhar ruído).
 

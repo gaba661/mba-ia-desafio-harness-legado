@@ -23,6 +23,7 @@ Opções: `--reiniciar` (reinicia os três processos), `--sem-processos` (só in
 | Anexos | `.balcao/uploads/` (caminho absoluto em `UPLOAD_DIR`) |
 | Processos | `.balcao/pids/`, logs em `.balcao/logs/` |
 | Relatórios dos gates | `.balcao/gates/` |
+| Rascunho de agentes (scripts de teste, temporários) | `.balcao/tmp/` |
 
 - `.balcao/` e `.balcao.local` são ignorados pelo Git. Apagar a pasta da worktree leva o estado junto; o container e o volume saem com `./scripts/derrubar.sh --apagar-dados`.
 - CORS da API (`CORS_ORIGIN`) e URL da API no front (`VITE_API_URL`) são derivados das portas da cópia: cada front conversa com a própria API.
